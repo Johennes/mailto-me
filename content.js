@@ -1,5 +1,7 @@
 (async () => {
-    let settings = await requestSettings()
+    const browser = globalThis.browser ?? globalThis.chrome
+
+    let settings = await loadSettings()
 
     let link = getLink(settings)
     let article = getArticle(settings)
@@ -11,15 +13,16 @@
 
     window.location.href = mailto
 
-    function requestSettings() {
-        return new Promise((resolve, reject) => {
-            let port = browser.runtime.connect()
-            port.onMessage.addListener(function(message) {
-                resolve(message)
-                port.disconnect()
-            })
-            port.postMessage({})
-        })
+    async function loadSettings() {
+        let result = await browser.storage.sync.get(["recipient", "subjectPrefix", "format", "htmlVariant", "includeLink", "includeArticle"])
+        return {
+            recipient: result.hasOwnProperty("recipient") ? result.recipient : "",
+            subjectPrefix: result.hasOwnProperty("subjectPrefix") ? result.subjectPrefix : "",
+            format: result.hasOwnProperty("format") ? result.format : "plain-text",
+            htmlVariant: result.hasOwnProperty("htmlVariant") ? result.htmlVariant : "copy",
+            includeLink: result.hasOwnProperty("includeLink") ? result.includeLink : true,
+            includeArticle: result.hasOwnProperty("includeArticle") ? result.includeArticle : true
+        }
     }
 
     function getLink(settings) {
@@ -34,6 +37,9 @@
             return null
         }
         let article = new Readability(document.cloneNode(true)).parse()
+        if (article === null) {
+            return null
+        }
         let content = `<h1>${article.title}</h1>${article.content}`
         let turndownService = new TurndownService()
         return { text: turndownService.turndown(content), html: content }

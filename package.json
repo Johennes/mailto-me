@@ -5,9 +5,8 @@
   "author": "Johannes Marbach",
   "license": "GPL-3.0-or-later",
   "devDependencies": {
-    "@mozilla/readability": "^0.4.1",
-    "turndown": "^7.1.1",
-    "web-ext": "^7.2.0",
-    "webextension-polyfill": "^0.10.0"
+    "@mozilla/readability": "^0.5.0",
+    "turndown": "^7.2.0",
+    "web-ext": "^8.0.0"
   }
 }
