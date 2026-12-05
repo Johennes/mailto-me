@@ -1,4 +1,6 @@
 (() => {
+    const browser = globalThis.browser ?? globalThis.chrome
+
     document.addEventListener("DOMContentLoaded", () => {
         restoreRecipientOption()
         restoreSubjectPrefixOption()

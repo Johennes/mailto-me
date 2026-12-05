@@ -1,5 +1,5 @@
 {
-  "manifest_version": 2,
+  "manifest_version": 3,
   "name": "mailto:me",
   "version": "1.1.0",
   "description": "Mail websites to yourself for archiving or reading them later",
@@ -8,7 +8,7 @@
     "96": "icons/icon-96.png",
     "128": "icons/icon-128.png"
   },
-  "browser_action": {
+  "action": {
     "default_icon": {
       "16": "icons/action-16.png",
       "19": "icons/action-19.png",
@@ -18,22 +18,30 @@
     "default_title": "mailto:me"
   },
   "background": {
-    "scripts": ["browser-polyfill.js", "background.js"]
+    "service_worker": "background.js",
+    "scripts": [
+      "background.js"
+    ]
   },
   "permissions": [
     "activeTab",
     "clipboardWrite",
-    "storage",
-    "contextMenus"
+    "contextMenus",
+    "scripting",
+    "storage"
   ],
   "options_ui": {
-    "page": "options.html",
-    "browser_style": true
+    "page": "options.html"
   },
   "browser_specific_settings": {
     "gecko": {
       "id": "mailto@me",
-      "strict_min_version": "50.0"
+      "strict_min_version": "121.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   }
 }

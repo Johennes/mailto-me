@@ -6,7 +6,18 @@ The format is based on [Keep a Changelog] and this project adheres to [Semantic 
 
 ## [Unreleased]
 
-Nothing at the moment
+### Changed
+
+- Migrate to Manifest V3 to restore Chrome support (Chrome no longer runs Manifest V2 extensions)
+- Require Firefox 121 or later
+- Drop webextension-polyfill in favor of the native promise-based `browser` / `chrome` APIs
+- Update Readability to 0.5.0
+- Update Turndown to 7.2
+- Update web-ext to 8
+
+### Fixed
+
+- Fall back to sending only the link on pages where no article can be extracted
 
 ## [1.1.0] - 2026-08-23
 

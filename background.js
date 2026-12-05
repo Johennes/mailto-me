@@ -1,81 +1,74 @@
 (() => {
-    browser.browserAction.onClicked.addListener(handleBrowserAction)
-    
-    toggleContextMenu()
-    browser.storage.sync.onChanged.addListener(async () => {
-        await toggleContextMenu()
+    const browser = globalThis.browser ?? globalThis.chrome
+
+    browser.action.onClicked.addListener(handleAction)
+
+    browser.contextMenus.onClicked.addListener((info, tab) => {
+        if (info.menuItemId === "main") {
+            handleAction(tab)
+        }
     })
-    
-    async function handleBrowserAction() {
+
+    browser.runtime.onInstalled.addListener(toggleContextMenu)
+    browser.runtime.onStartup.addListener(toggleContextMenu)
+    browser.storage.sync.onChanged.addListener(async (changes) => {
+        if (changes.hasOwnProperty("contextMenu")) {
+            await toggleContextMenu()
+        }
+    })
+
+    async function handleAction(tab) {
         let settings = await loadSettings()
-    
-        await loadDependencyIfNeeded("browser-polyfill.js", "browser")
+        let target = { tabId: tab.id }
 
         if (settings.includeArticle) {
-            await loadDependencyIfNeeded("Readability.js", "Readability")
-            await loadDependencyIfNeeded("turndown.js", "TurndownService")
+            await loadDependencyIfNeeded(target, "Readability.js", "Readability")
+            await loadDependencyIfNeeded(target, "turndown.js", "TurndownService")
         }
-    
-        postOnceIfRequested(settings)
-        browser.tabs.executeScript({file: "content.js"});
+
+        await browser.scripting.executeScript({ target: target, files: ["content.js"] })
     }
-    
+
     async function toggleContextMenu() {
         let settings = await loadSettings()
-    
+
+        await browser.contextMenus.removeAll()
         if (settings.contextMenu) {
             browser.contextMenus.create({
                 id: "main",
-                command: "_execute_browser_action",
-                title: "mailto:me"
+                title: "mailto:me",
+                contexts: ["page", "selection", "link"]
             })
-        } else {
-            await browser.contextMenus.removeAll()
         }
     }
-    
+
     async function loadSettings() {
-        let result = await browser.storage.sync.get(["recipient", "contextMenu", "subjectPrefix", "format", "htmlVariant", "includeLink", "includeArticle"])
+        let result = await browser.storage.sync.get(["contextMenu", "includeArticle"])
         return {
-            recipient: result.hasOwnProperty("recipient") ? result.recipient : "",
             contextMenu: result.hasOwnProperty("contextMenu") ? result.contextMenu : true,
-            subjectPrefix: result.hasOwnProperty("subjectPrefix") ? result.subjectPrefix : "",
-            format: result.hasOwnProperty("format") ? result.format : "plain-text",
-            htmlVariant: result.hasOwnProperty("htmlVariant") ? result.htmlVariant : "copy",
-            includeLink: result.hasOwnProperty("includeLink") ? result.includeLink : true,
             includeArticle: result.hasOwnProperty("includeArticle") ? result.includeArticle : true
         }
     }
-    
-    async function loadDependencyIfNeeded(file, identifier) {
-        if (await identifierExists(identifier)) {
+
+    async function loadDependencyIfNeeded(target, file, identifier) {
+        if (await identifierExists(target, identifier)) {
             console.log(`Not loading ${file} because ${identifier} already exists`)
             return false
         }
-        await browser.tabs.executeScript({file: file})
-        if (await identifierExists(identifier)) {
+        await browser.scripting.executeScript({ target: target, files: [file] })
+        if (await identifierExists(target, identifier)) {
             console.log(`Loaded ${file}`)
             return true
         }
         throw `Failed to load ${file}`
     }
-    
-    async function identifierExists(identifier) {
-        let results = await browser.tabs.executeScript({
-            code: `typeof ${identifier} !== "undefined" && ${identifier} !== null`
+
+    async function identifierExists(target, identifier) {
+        let results = await browser.scripting.executeScript({
+            target: target,
+            func: (identifier) => typeof globalThis[identifier] !== "undefined" && globalThis[identifier] !== null,
+            args: [identifier]
         })
-        return results[0]
+        return results[0].result
     }
-    
-    function postOnceIfRequested(object) {
-        function onConnect(port) {
-            browser.runtime.onConnect.removeListener(onConnect)
-            function onMessage(message) {
-                port.onMessage.removeListener(onMessage)
-                port.postMessage(object)
-            }
-            port.onMessage.addListener(onMessage)
-        }
-        browser.runtime.onConnect.addListener(onConnect)
-    }    
 })()
