@@ -6,18 +6,22 @@ The format is based on [Keep a Changelog] and this project adheres to [Semantic 
 
 ## [Unreleased]
 
+Nothing at the moment.
+
+## [1.2.0] - 2026-12-05
+
 ### Changed
 
-- Migrate to Manifest V3 to restore Chrome support (Chrome no longer runs Manifest V2 extensions)
-- Require Firefox 121 or later
-- Drop webextension-polyfill in favor of the native promise-based `browser` / `chrome` APIs
-- Update Readability to 0.5.0
-- Update Turndown to 7.2
-- Update web-ext to 8
+- Migrate to Manifest V3 to restore Chrome support (Chrome no longer runs Manifest V2 extensions) (#3, thanks @machocam)
+- Require Firefox 121 or later (#3, thanks @machocam)
+- Drop webextension-polyfill in favor of the native promise-based `browser` / `chrome` APIs (#3, thanks @machocam)
+- Update Readability to 0.5.0 (#3, thanks @machocam)
+- Update Turndown to 7.2 (#3, thanks @machocam)
+- Update web-ext to 8 (#3, thanks @machocam)
 
 ### Fixed
 
-- Fall back to sending only the link on pages where no article can be extracted
+- Fall back to sending only the link on pages where no article can be extracted (#3, thanks @machocam)
 
 ## [1.1.0] - 2026-08-23
 
@@ -54,7 +58,8 @@ Initial release
 
 [Keep a Changelog]: https://keepachangelog.com/en/1.0.0/
 [Semantic Versioning]: https://semver.org/spec/v2.0.0.html
-[Unreleased]: https://github.com/Johennes/mailto-me/compare/1.1.0...master
+[Unreleased]: https://github.com/Johennes/mailto-me/compare/1.2.0...master
+[1.2.0]: https://github.com/Johennes/mailto-me/compare/1.1.0...1.2.0
 [1.1.0]: https://github.com/Johennes/mailto-me/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/Johennes/mailto-me/compare/0.2.0...1.0.0
 [0.2.0]: https://github.com/Johennes/mailto-me/compare/0.1.0...0.2.0
